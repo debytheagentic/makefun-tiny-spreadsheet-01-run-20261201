@@ -30,12 +30,12 @@ const Q=cs=>{
  D=v=>v&&v.e?th(v):Array.isArray(v)?v[0]==v[2]&&v[1]==v[3]?cv(v[1]*32+v[0]):th(X[1]):v,
  F={
  SUM:a=>ns(a).reduce((x,y)=>x+y,0),
- AVERAGE:a=>{const z=ns(a);return z.reduce((x,y)=>x+y,0)/z.length},
+ AVERAGE:a=>ns(a).reduce((x,y)=>x+y,0)/ns(a).length,
  MIN:a=>Math.min(...ns(a)),
  MAX:a=>Math.max(...ns(a)),
  COUNT:a=>a.reduce((c,x)=>c+(typeof x=='object'?ks(x).filter(k=>{try{return typeof cv(k)=='number'}catch(e){}}).length:+!isNaN(x)),0),
  IF:a=>b2(a[0])?D(a[1]):D(a[2]),
- VLOOKUP:a=>{const v=D(a[0]);if(v===null)throw X[4];const q=n2(a[2])|0,p=a.length>3?b2(a[3])?1:0:1,r=a[1];if(q>r[2]-r[0]+1)throw X[2];const i=lk(v,ks([r[0],r[1],r[0],r[3]]).map(cv),p);return cv((r[1]+i)*32+r[0]+q-1)},
+ VLOOKUP:a=>{const v=D(a[0]);if(v===null)throw X[4];const q=n2(a[2])|0,p=a.length>3?b2(a[3]):1,r=a[1];if(q>r[2]-r[0]+1)throw X[2];const i=lk(v,ks([r[0],r[1],r[0],r[3]]).map(cv),p);return cv((r[1]+i)*32+r[0]+q-1)},
  INDEX:a=>{const r=a[0],h=r[3]-r[1]+1,w=r[2]-r[0]+1;let R=n2(a[1])|0,c=1;if(a.length>2)c=n2(a[2])|0;else if(r[1]==r[3]&&r[2]>r[0])c=R,R=1;if(R<1||c<1||R>h||c>w)throw X[R<1||c<1?1:2];return cv((r[1]+R-1)*32+r[0]+c-1)},
  MATCH:a=>{const v=D(a[0]);if(v===null)throw X[4];return lk(v,ks(a[1]).map(cv),a.length>2?n2(a[2])|0:1)+1},
  CONCAT:a=>a.map(x=>typeof x=='object'?ks(x).map(cv).map(t2).join(''):t2(x)).join(''),
@@ -57,7 +57,7 @@ const Q=cs=>{
    if(x=='TRUE'||x=='FALSE')return x=='TRUE'
    if(x=='('){const v=V(0);p++;return v}
    const a=[];p++
-   while(t[p]!=null&&t[p]!=')'){try{a.push(V(0))}catch(e){skip();a.push(e)}if(t[p]==',')p++}
+   while(t[p]!=null&&t[p]!=')'){const s=p;skip();const e=p;p=s;let v;try{v=V(0)}catch(x){v=x}a.push(v);p=e;if(t[p]==',')p++}
    p++
    if(x=='IF')return F.IF(a)
    for(const v of a)if(v&&v.e)throw v
