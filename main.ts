@@ -14,10 +14,10 @@ const Q=cs=>{
  for(const[k,,c]of cs)S[k]=c[0]=='='?c:CT(c)
  const n2=v=>{v=D(v);if(typeof v!='string')return v==null?0:+v;const q=/^\s*(\d*\.?\d+)\s*(%?)\s*$/.exec(v);if(!q)throw X[1];return q[1]/(q[2]?100:1)},
  t2=v=>{v=D(v);return typeof v=='string'?v:v==null?'':typeof v=='boolean'?(v?'TRUE':'FALSE'):String(+(+v).toPrecision(15))},
- b2=v=>{v=D(v);return typeof v=='boolean'?v:v==null?!1:typeof v=='number'?v!=0:v.toUpperCase()=='TRUE'?true:v.toUpperCase()=='FALSE'?false:th(X[1])},
+ b2=v=>{v=D(v);return typeof v=='boolean'?v:v==null?!1:typeof v=='number'?v!=0:v.toUpperCase()[0]=='T'},
  rk=v=>typeof v=='number'?0:typeof v=='string'?1:2,
  Z=v=>typeof v=='number'?0:typeof v=='string'?'':false,
- ord=(a,b)=>{a=D(a);b=D(b);if(a==null)a=Z(b);if(b==null)b=Z(a);const x=rk(a),y=rk(b);if(x!=y)return x<y?-1:1;if(x==1){a=a.toLowerCase();b=b.toLowerCase()}return a<b?-1:a>b?1:0},
+ ord=(a,b)=>{a=D(a);b=D(b);a==null&&(a=Z(b));b==null&&(b=Z(a));const x=rk(a)-rk(b);if(x)return x;if(typeof a=='string')a=a.toLowerCase(),b=b.toLowerCase();return a<b?-1:a>b?1:0},
  ks=n=>{const o=[];for(let r=n[1];r<=n[3];r++)for(let c=n[0];c<=n[2];c++)o.push(r*32+c);return o},
  C=new Set,
  L=cs.filter(([k,,c])=>c[0]=='=').map(([k])=>k),
@@ -37,7 +37,7 @@ const Q=cs=>{
  COUNT:a=>a.reduce((c,x)=>c+(typeof x=='object'?ks(x).filter(k=>{try{return typeof cv(k)=='number'}catch(e){}}).length:+!isNaN(x)),0),
  IF:a=>b2(a[0])?D(a[1]):D(a[2]),
  VLOOKUP:a=>{const v=D(a[0]);if(v===null)throw X[4];const q=n2(a[2])|0,p=a.length>3?b2(a[3])?1:0:1,r=a[1];if(q>r[2]-r[0]+1)throw X[2];const i=lk(v,ks([r[0],r[1],r[0],r[3]]).map(cv),p);return cv((r[1]+i)*32+r[0]+q-1)},
- INDEX:a=>{const r=a[0],h=r[3]-r[1]+1,w=r[2]-r[0]+1;let R=n2(a[1])|0,c=1;if(a.length>2)c=n2(a[2])|0;else if(r[1]==r[3]&&r[2]>r[0])c=R,R=1;if(R<1||c<1)throw X[1];if(R>h||c>w)throw X[2];return cv((r[1]+R-1)*32+r[0]+c-1)},
+ INDEX:a=>{const r=a[0],h=r[3]-r[1]+1,w=r[2]-r[0]+1;let R=n2(a[1])|0,c=1;if(a.length>2)c=n2(a[2])|0;else if(r[1]==r[3]&&r[2]>r[0])c=R,R=1;if(R<1||c<1||R>h||c>w)throw X[R<1||c<1?1:2];return cv((r[1]+R-1)*32+r[0]+c-1)},
  MATCH:a=>{const v=D(a[0]);if(v===null)throw X[4];return lk(v,ks(a[1]).map(cv),a.length>2?n2(a[2])|0:1)+1},
  CONCAT:a=>a.map(x=>typeof x=='object'?ks(x).map(cv).map(t2).join(''):t2(x)).join(''),
  LEFT:a=>t2(a[0]).slice(0,a.length>1?n2(a[1])|0:1),
@@ -48,12 +48,12 @@ const Q=cs=>{
  P=s=>{
   const t=TK(s)
   let p=0
-  const skip=()=>{for(let d=0;;p++){const o=t[p];if(o==null)return;if(d<1&&(o==','||o==')'))return;o=='('?d++:o==')'&&d--}},
+  const skip=()=>{for(let d=0;;p++){const o=t[p];if(o==null||d<1&&(o==','||o==')'))return;o=='('?d++:o==')'&&d--}},
   V=l=>l>4?un():bn(l),
   bn=l=>{let a=V(l+1);for(;;){const o=t[p];if(PL[o]!==l)break;p++;a=bin(o,a,V(l+1))}return a},
   un=()=>{if(t[p]=='-'){p++;const v=n2(un());return v?-v:0}const a=prim();if(t[p]=='%'){p++;return n2(a)/100}return a},
   prim=()=>{const x=t[p++]
-   if(typeof x=='number'||Array.isArray(x))return x
+   if(typeof x!='string')return x
    if(x[0]=='"')return x.slice(1,-1)
    if(x=='TRUE'||x=='FALSE')return x=='TRUE'
    if(x=='('){const v=V(0);p++;return v}
@@ -67,7 +67,7 @@ const Q=cs=>{
  for(const k of L){const z=new Set,u=[...H.get(k)];while(u.length){const w=u.pop();if(w==k){C.add(k);break}z.has(w)||(z.add(w),u.push(...H.get(w)))}}
  return k=>{try{return cv(k)}catch(e){return e}}}
 const CT=s=>s[0]=="'"?s.slice(1):s=='TRUE'?true:s=='FALSE'?false:/^-?\d+(\.\d+)?$/.test(s)?+s:s,
-FV=v=>v.e?v.e:typeof v=='boolean'?(v?'TRUE':'FALSE'):typeof v=='string'?JSON.stringify(v):v===null?'0':String(v?v:0)
+FV=v=>v.e?v.e:typeof v=='boolean'?(v?'TRUE':'FALSE'):typeof v=='string'?JSON.stringify(v):v==null?'0':String(v)
 for(const id of D(I)){const cs=[]
  for(const l of R(I+'/'+id+'/workbook.txt','utf8').split('\n'))if(l){const[f,c]=l.split('\t');cs.push([+f.slice(1)*32+f.charCodeAt(0)-64,f,c])}
  const g=Q(cs);let o=''
