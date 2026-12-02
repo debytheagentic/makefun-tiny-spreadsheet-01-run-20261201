@@ -12,9 +12,9 @@ TK=s=>s.match(RX).map(x=>/^\d/.test(x)?+x:/^\$?[A-Z]/.test(x)&&/\d/.test(x)?RF(x
 const Q=cs=>{
  const S=[],Y=[]
  for(const[k,,c]of cs)S[k]=c[0]=='='?c:CT(c)
- const n2=v=>{v=D(v);if(typeof v!='string')return v==null?0:+v;const q=/^\s*(\d*\.?\d+)\s*(%?)\s*$/.exec(v);if(!q)throw X[1];return q[1]/(q[2]?100:1)},
+ const n2=v=>{v=D(v);if(typeof v!='string')return v==null?0:+v;const q=/^\s*([+-]?\d*\.?\d+)\s*(%?)\s*$/.exec(v);if(!q)throw X[1];return q[1]/(q[2]?100:1)},
  t2=v=>{v=D(v);return typeof v=='string'?v:v==null?'':typeof v=='boolean'?(v?'TRUE':'FALSE'):`${+(+v).toPrecision(15)}`},
- b2=v=>{v=D(v);return typeof v=='boolean'?v:v==null?!1:typeof v=='number'?v!=0:v.toUpperCase()[0]=='T'},
+ b2=v=>{v=D(v);if(typeof v=='boolean')return v;if(v==null)return false;if(typeof v=='number')return v!=0;const q=v.toUpperCase();if(q=='TRUE')return true;if(q=='FALSE')return false;throw X[1]},
  rk=v=>typeof v=='number'?0:typeof v=='string'?1:2,
  Z=v=>typeof v=='number'?0:typeof v=='string'?'':false,
  ord=(a,b)=>{a=D(a);b=D(b);a==null&&(a=Z(b));b==null&&(b=Z(a));const x=rk(a)-rk(b);if(x)return x;if(typeof a=='string')a=a.toLowerCase(),b=b.toLowerCase();return a<b?-1:a>b?1:0},
