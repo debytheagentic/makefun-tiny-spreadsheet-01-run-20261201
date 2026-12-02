@@ -8,7 +8,7 @@ PL={'=':0,'<>':0,'<':0,'>':0,'<=':0,'>=':0,'&':1,'+':2,'-':2,'*':3,'/':3,'^':4},
 RC=w=>[w.charCodeAt(0)-64,+w.slice(1)],
 RF=w=>{const q=w.replaceAll('$','').split(':'),z=q[1]||q[0];return[...RC(q[0]),...RC(z)]},
 DV=(y,m,d)=>(y-=m<3?1:0,365*y+(y>>2)-(y/100|0)+(y/400|0)+((153*(m+(m<3?9:-3))+2)/5|0)+d-1-693899),
-TK=s=>s.match(RX).map(x=>/^\d/.test(x)?+x:/^\$?[A-Z]/.test(x)&&/\d/.test(x)?RF(x):x)
+TK=s=>s.match(RX).map(x=>x[0]=='"'?x:/^\d/.test(x)?+x:/^\$?[A-Z]/.test(x)&&/\d/.test(x)?RF(x):x)
 const Q=cs=>{
  const S=[],Y=[]
  for(const[k,,c]of cs)S[k]=c[0]=='='?c:CT(c)
@@ -24,13 +24,12 @@ const Q=cs=>{
  ns=n=>n.flatMap(x=>typeof x=='object'?ks(x).map(cv).filter(v=>typeof v=='number'):[n2(x)]),
  lk=(v,l,t)=>{let f=-1;if(!t)f=l.findIndex(x=>!ord(x,v));else for(let i=0;i<l.length;i++){const o=ord(l[i],v);if(t>0?o>0:o<0)break;f=i}if(f<0)throw X[4];return f},
  pt=(n,k)=>{const s=n2(n[0])|0;let y=1970,m=1;while(DV(y+1,1,1)<=s)y++;while(DV(y,m+1,1)<=s)m++;return[y,m,s-DV(y,m,1)+1][k]},
- pw=(a,b)=>{if(!a&&!b)throw X[5];if(!a&&b<0)throw X[0];const c=Math.pow(a,b);if(c!=c)throw X[5];return c},
- bin=(o,a,b)=>{if(o=='&')return t2(a)+t2(b);if(PL[o]==0){const c=ord(a,b),s=o[0],e=o[1];return e?e=='='?s=='<'?c<=0:c>=0:c!=0:s=='<'?c<0:s=='>'?c>0:c==0}const x=n2(a),y=n2(b);return o=='+'?x+y:o=='-'?x-y:o=='*'?x*y:o=='/'?y?x/y:th(X[0]):pw(x,y)},
- cv=k=>{const a=S[k];if(a==null)return null;if(a[0]!='=')return a;if(C[k])throw X[6];let v=Y[k];if(v===G)throw X[6];if(v!==undefined)return v.e?th(v):v;Y[k]=G;try{v=P(a.slice(1))}catch(e){v=e}v=Y[k]=v==null?0:v;return v.e?th(v):v},
+ bin=(o,a,b)=>{if(o=='&')return t2(a)+t2(b);if(PL[o]==0){const c=ord(a,b),s=o[0],e=o[1];return e?e=='='?s=='<'?c<=0:c>=0:c!=0:s=='<'?c<0:s=='>'?c>0:c==0}let c,x=n2(a),y=n2(b);return o=='+'?x+y:o=='-'?x-y:o=='*'?x*y:o=='/'?y?x/y:th(X[0]):!x&&!y?th(X[5]):!x&&y<0?th(X[0]):(c=Math.pow(x,y))!=c?th(X[5]):c},
+ cv=k=>{const a=S[k];if(a==null)return null;if(a[0]!='=')return a;if(C[k])throw X[6];let v=Y[k];if(v!==undefined)return v===G?th(X[6]):v.e?th(v):v;Y[k]=G;try{v=P(a.slice(1))}catch(e){v=e}v=Y[k]=v==null?0:v;return v.e?th(v):v},
  D=v=>v&&v.e?th(v):Array.isArray(v)?v[0]==v[2]&&v[1]==v[3]?cv(v[1]*32+v[0]):th(X[1]):v,
+ SM=a=>ns(a).reduce((x,y)=>x+y,0),
  F={
- SUM:a=>ns(a).reduce((x,y)=>x+y,0),
- AVERAGE:a=>ns(a).reduce((x,y)=>x+y,0)/ns(a).length,
+ SUM:SM,AVERAGE:a=>SM(a)/ns(a).length,
  MIN:a=>Math.min(...ns(a)),
  MAX:a=>Math.max(...ns(a)),
  COUNT:a=>a.reduce((c,x)=>c+(typeof x=='object'?ks(x).filter(k=>{try{return typeof cv(k)=='number'}catch(e){}}).length:+!isNaN(x)),0),
@@ -66,7 +65,7 @@ const Q=cs=>{
  for(const k of H.keys()){const z=new Set,u=[...H.get(k)];while(u.length){const w=u.pop();if(w==k){C[k]=1;break}z.has(w)||(z.add(w),u.push(...H.get(w)))}}
  return k=>{try{return cv(k)}catch(e){return e}}}
 const CT=s=>s[0]=="'"?s.slice(1):s=='TRUE'?true:s=='FALSE'?false:/^-?\d+(\.\d+)?$/.test(s)?+s:s,
-FV=v=>v.e?v.e:typeof v=='boolean'?(v?'TRUE':'FALSE'):typeof v=='string'?JSON.stringify(v):v==null?'0':String(v)
+FV=v=>v.e?v.e:typeof v=='boolean'?(v?'TRUE':'FALSE'):typeof v=='string'?JSON.stringify(v):''+v
 for(const id of D(I)){const cs=[]
  for(const l of R(I+'/'+id+'/workbook.txt','utf8').split('\n'))if(l){const[f,c]=l.split('\t');cs.push([+f.slice(1)*32+f.charCodeAt(0)-64,f,c])}
  const g=Q(cs);let o=''
